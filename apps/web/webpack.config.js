@@ -5,10 +5,20 @@ const { merge } = require('webpack-merge');
 const { InjectManifest } = require('workbox-webpack-plugin');
 const path = require('path');
 
-const commitHash = require('child_process')
-  .execSync('git describe --tag')
-  .toString()
-  .trim();
+let commitHash = process.env.MERE_APP_VERSION || 'unknown';
+try {
+  commitHash = require('child_process')
+    .execSync('git describe --tag')
+    .toString()
+    .trim();
+} catch {
+  try {
+    commitHash = require('child_process')
+      .execSync('git rev-parse --short HEAD')
+      .toString()
+      .trim();
+  } catch {}
+}
 
 function myCustomPlugin() {
   // `options` and `context` are the target options and
