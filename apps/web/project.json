@@ -1,0 +1,107 @@
+{
+  "name": "web",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/web/src",
+  "projectType": "application",
+  "tags": [],
+  "targets": {
+    "build": {
+      "executor": "@nx/webpack:webpack",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "compiler": "babel",
+        "outputPath": "dist/apps/web",
+        "index": "apps/web/src/index.html",
+        "baseHref": "/",
+        "main": "apps/web/src/main.tsx",
+        "polyfills": "apps/web/src/polyfills.ts",
+        "tsConfig": "apps/web/tsconfig.app.json",
+        "assets": [
+          "apps/web/src/favicon.ico",
+          "apps/web/src/manifest.json",
+          "apps/web/src/assets"
+        ],
+        "styles": ["apps/web/src/styles.css"],
+        "scripts": [],
+        "webpackConfig": "apps/web/webpack.config.js",
+        "postcssConfig": "apps/web/postcss.config.js"
+      },
+      "configurations": {
+        "development": {
+          "extractLicenses": false,
+          "optimization": false,
+          "sourceMap": true,
+          "vendorChunk": true
+        },
+        "production": {
+          "fileReplacements": [
+            {
+              "replace": "apps/web/src/environments/config.json",
+              "with": "apps/web/src/environments/config.prod.json"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/webpack:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "web:build",
+        "hmr": true,
+        "proxyConfig": "apps/web/proxy.conf.json",
+        "allowedHosts": "all"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "web:build:development",
+          "ssl": true,
+          "sslKey": "./.dev/certs/localhost-key.pem",
+          "sslCert": "./.dev/certs/localhost.pem"
+        },
+        "development:nossl": {
+          "buildTarget": "web:build:development",
+          "ssl": false
+        },
+        "production": {
+          "buildTarget": "web:build:production",
+          "hmr": false
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"]
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/apps/web"],
+      "options": {
+        "jestConfig": "apps/web/jest.config.ts",
+        "passWithNoTests": false
+      }
+    },
+    "serve-all": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          {
+            "command": "nx run api:serve:development"
+          },
+          {
+            "command": "nx run web:serve:development"
+          }
+        ],
+        "parallel": true,
+        "readyWhen": "No errors found."
+      }
+    }
+  }
+}
